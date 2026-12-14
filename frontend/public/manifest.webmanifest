@@ -1,0 +1,16 @@
+{
+  "name": "WAYORA Spatial Journey Intelligence",
+  "short_name": "WAYORA",
+  "description": "Creating pathways where barriers exist. Whole-journey accessibility verification and reverse accessibility intelligence.",
+  "start_url": "/workspace",
+  "display": "standalone",
+  "background_color": "#0E1612",
+  "theme_color": "#143326",
+  "icons": [
+    {
+      "src": "/wayora-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

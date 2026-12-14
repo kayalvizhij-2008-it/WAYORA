@@ -1,0 +1,11 @@
+{
+  "name": "wayora-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "WAYORA Spatial Journey Intelligence Monorepo",
+  "scripts": {
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "test:frontend": "node ./frontend/node_modules/vitest/vitest.mjs --root frontend run"
+  }
+}

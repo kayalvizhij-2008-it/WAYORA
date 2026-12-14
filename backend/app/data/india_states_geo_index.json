@@ -1,0 +1,1410 @@
+{
+  "IN-JK": {
+    "iso_code": "IN-JK",
+    "st_code": "01",
+    "name": "Jammu and Kashmir",
+    "is_ut": true,
+    "bbox": [
+      73.39,
+      32.3079,
+      76.7726,
+      35.1097
+    ],
+    "centroid": [
+      75.0813,
+      33.7088
+    ],
+    "district_count": 22,
+    "districts": [
+      "Anantnag",
+      "Bandipora",
+      "Baramulla",
+      "Budgam",
+      "Doda",
+      "Ganderbal",
+      "Jammu",
+      "Kathua",
+      "Kishtwar",
+      "Kulgam",
+      "Kupwara",
+      "Mirpur",
+      "Muzaffarabad",
+      "Pulwama",
+      "Punch",
+      "Rajouri",
+      "Ramban",
+      "Reasi",
+      "Samba",
+      "Shopiyan",
+      "Srinagar",
+      "Udhampur"
+    ]
+  },
+  "IN-HP": {
+    "iso_code": "IN-HP",
+    "st_code": "02",
+    "name": "Himachal Pradesh",
+    "is_ut": false,
+    "bbox": [
+      75.5982,
+      30.3792,
+      79.0082,
+      33.251
+    ],
+    "centroid": [
+      77.3032,
+      31.8151
+    ],
+    "district_count": 12,
+    "districts": [
+      "Bilaspur",
+      "Chamba",
+      "Hamirpur",
+      "Kangra",
+      "Kinnaur",
+      "Kullu",
+      "Lahaul and Spiti",
+      "Mandi",
+      "Shimla",
+      "Sirmaur",
+      "Solan",
+      "Una"
+    ]
+  },
+  "IN-PB": {
+    "iso_code": "IN-PB",
+    "st_code": "03",
+    "name": "Punjab",
+    "is_ut": false,
+    "bbox": [
+      73.8794,
+      29.5598,
+      76.9255,
+      32.5114
+    ],
+    "centroid": [
+      75.4024,
+      31.0356
+    ],
+    "district_count": 22,
+    "districts": [
+      "Amritsar",
+      "Barnala",
+      "Bathinda",
+      "Faridkot",
+      "Fatehgarh Sahib",
+      "Fazilka",
+      "Ferozepur",
+      "Gurdaspur",
+      "Hoshiarpur",
+      "Jalandhar",
+      "Kapurthala",
+      "Ludhiana",
+      "Mansa",
+      "Moga",
+      "Pathankot",
+      "Patiala",
+      "Rupnagar",
+      "S.A.S. Nagar",
+      "Sangrur",
+      "Shahid Bhagat Singh Nagar",
+      "Sri Muktsar Sahib",
+      "Tarn Taran"
+    ]
+  },
+  "IN-CH": {
+    "iso_code": "IN-CH",
+    "st_code": "04",
+    "name": "Chandigarh",
+    "is_ut": true,
+    "bbox": [
+      76.7099,
+      30.6816,
+      76.8383,
+      30.7613
+    ],
+    "centroid": [
+      76.7741,
+      30.7215
+    ],
+    "district_count": 1,
+    "districts": [
+      "Chandigarh"
+    ]
+  },
+  "IN-UT": {
+    "iso_code": "IN-UT",
+    "st_code": "05",
+    "name": "Uttarakhand",
+    "is_ut": false,
+    "bbox": [
+      77.5754,
+      28.7226,
+      81.0451,
+      31.4556
+    ],
+    "centroid": [
+      79.3103,
+      30.0891
+    ],
+    "district_count": 13,
+    "districts": [
+      "Almora",
+      "Bageshwar",
+      "Chamoli",
+      "Champawat",
+      "Dehradun",
+      "Haridwar",
+      "Nainital",
+      "Pauri Garhwal",
+      "Pithoragarh",
+      "Rudraprayag",
+      "Tehri Garhwal",
+      "Udham Singh Nagar",
+      "Uttarkashi"
+    ]
+  },
+  "IN-HR": {
+    "iso_code": "IN-HR",
+    "st_code": "06",
+    "name": "Haryana",
+    "is_ut": false,
+    "bbox": [
+      74.4803,
+      27.6544,
+      77.583,
+      30.9043
+    ],
+    "centroid": [
+      76.0317,
+      29.2794
+    ],
+    "district_count": 22,
+    "districts": [
+      "Ambala",
+      "Bhiwani",
+      "Charkhi Dadri",
+      "Faridabad",
+      "Fatehabad",
+      "Gurugram",
+      "Hisar",
+      "Jhajjar",
+      "Jind",
+      "Kaithal",
+      "Karnal",
+      "Kurukshetra",
+      "Mahendragarh",
+      "Nuh",
+      "Palwal",
+      "Panchkula",
+      "Panipat",
+      "Rewari",
+      "Rohtak",
+      "Sirsa",
+      "Sonipat",
+      "Yamunanagar"
+    ]
+  },
+  "IN-DL": {
+    "iso_code": "IN-DL",
+    "st_code": "07",
+    "name": "Delhi",
+    "is_ut": true,
+    "bbox": [
+      76.846,
+      28.405,
+      77.3476,
+      28.8587
+    ],
+    "centroid": [
+      77.0968,
+      28.6318
+    ],
+    "district_count": 1,
+    "districts": [
+      "Delhi"
+    ]
+  },
+  "IN-RJ": {
+    "iso_code": "IN-RJ",
+    "st_code": "08",
+    "name": "Rajasthan",
+    "is_ut": false,
+    "bbox": [
+      69.4845,
+      23.06,
+      78.2712,
+      30.1936
+    ],
+    "centroid": [
+      73.8778,
+      26.6268
+    ],
+    "district_count": 33,
+    "districts": [
+      "Ajmer",
+      "Alwar",
+      "Banswara",
+      "Baran",
+      "Barmer",
+      "Bharatpur",
+      "Bhilwara",
+      "Bikaner",
+      "Bundi",
+      "Chittorgarh",
+      "Churu",
+      "Dausa",
+      "Dholpur",
+      "Dungarpur",
+      "Ganganagar",
+      "Hanumangarh",
+      "Jaipur",
+      "Jaisalmer",
+      "Jalore",
+      "Jhalawar",
+      "Jhunjhunu",
+      "Jodhpur",
+      "Karauli",
+      "Kota",
+      "Nagaur",
+      "Pali",
+      "Pratapgarh",
+      "Rajsamand",
+      "Sawai Madhopur",
+      "Sikar",
+      "Sirohi",
+      "Tonk",
+      "Udaipur"
+    ]
+  },
+  "IN-UP": {
+    "iso_code": "IN-UP",
+    "st_code": "09",
+    "name": "Uttar Pradesh",
+    "is_ut": false,
+    "bbox": [
+      77.1059,
+      23.8711,
+      84.625,
+      30.4012
+    ],
+    "centroid": [
+      80.8654,
+      27.1361
+    ],
+    "district_count": 75,
+    "districts": [
+      "Agra",
+      "Aligarh",
+      "Ambedkar Nagar",
+      "Amethi",
+      "Amroha",
+      "Auraiya",
+      "Ayodhya",
+      "Azamgarh",
+      "Baghpat",
+      "Bahraich",
+      "Ballia",
+      "Balrampur",
+      "Banda",
+      "Barabanki",
+      "Bareilly",
+      "Basti",
+      "Bhadohi",
+      "Bijnor",
+      "Budaun",
+      "Bulandshahr",
+      "Chandauli",
+      "Chitrakoot",
+      "Deoria",
+      "Etah",
+      "Etawah",
+      "Farrukhabad",
+      "Fatehpur",
+      "Firozabad",
+      "Gautam Buddha Nagar",
+      "Ghaziabad",
+      "Ghazipur",
+      "Gonda",
+      "Gorakhpur",
+      "Hamirpur",
+      "Hapur",
+      "Hardoi",
+      "Hathras",
+      "Jalaun",
+      "Jaunpur",
+      "Jhansi",
+      "Kannauj",
+      "Kanpur Dehat",
+      "Kanpur Nagar",
+      "Kasganj",
+      "Kaushambi",
+      "Kushinagar",
+      "Lakhimpur Kheri",
+      "Lalitpur",
+      "Lucknow",
+      "Maharajganj",
+      "Mahoba",
+      "Mainpuri",
+      "Mathura",
+      "Mau",
+      "Meerut",
+      "Mirzapur",
+      "Moradabad",
+      "Muzaffarnagar",
+      "Pilibhit",
+      "Pratapgarh",
+      "Prayagraj",
+      "Rae Bareli",
+      "Rampur",
+      "Saharanpur",
+      "Sambhal",
+      "Sant Kabir Nagar",
+      "Shahjahanpur",
+      "Shamli",
+      "Shrawasti",
+      "Siddharthnagar",
+      "Sitapur",
+      "Sonbhadra",
+      "Sultanpur",
+      "Unnao",
+      "Varanasi"
+    ]
+  },
+  "IN-BR": {
+    "iso_code": "IN-BR",
+    "st_code": "10",
+    "name": "Bihar",
+    "is_ut": false,
+    "bbox": [
+      83.3496,
+      24.2876,
+      88.2797,
+      27.5169
+    ],
+    "centroid": [
+      85.8147,
+      25.9023
+    ],
+    "district_count": 38,
+    "districts": [
+      "Araria",
+      "Arwal",
+      "Aurangabad",
+      "Banka",
+      "Begusarai",
+      "Bhagalpur",
+      "Bhojpur",
+      "Buxar",
+      "Darbhanga",
+      "East Champaran",
+      "Gaya",
+      "Gopalganj",
+      "Jamui",
+      "Jehanabad",
+      "Kaimur",
+      "Katihar",
+      "Khagaria",
+      "Kishanganj",
+      "Lakhisarai",
+      "Madhepura",
+      "Madhubani",
+      "Munger",
+      "Muzaffarpur",
+      "Nalanda",
+      "Nawada",
+      "Patna",
+      "Purnia",
+      "Rohtas",
+      "Saharsa",
+      "Samastipur",
+      "Saran",
+      "Sheikhpura",
+      "Sheohar",
+      "Sitamarhi",
+      "Siwan",
+      "Supaul",
+      "Vaishali",
+      "West Champaran"
+    ]
+  },
+  "IN-SK": {
+    "iso_code": "IN-SK",
+    "st_code": "11",
+    "name": "Sikkim",
+    "is_ut": false,
+    "bbox": [
+      88.0381,
+      27.0715,
+      88.9189,
+      28.0984
+    ],
+    "centroid": [
+      88.4785,
+      27.585
+    ],
+    "district_count": 4,
+    "districts": [
+      "East Sikkim",
+      "North Sikkim",
+      "South Sikkim",
+      "West Sikkim"
+    ]
+  },
+  "IN-AR": {
+    "iso_code": "IN-AR",
+    "st_code": "12",
+    "name": "Arunachal Pradesh",
+    "is_ut": false,
+    "bbox": [
+      91.5598,
+      26.6508,
+      97.3876,
+      29.4594
+    ],
+    "centroid": [
+      94.4737,
+      28.0551
+    ],
+    "district_count": 25,
+    "districts": [
+      "Anjaw",
+      "Changlang",
+      "East Kameng",
+      "East Siang",
+      "Kamle",
+      "Kra Daadi",
+      "Kurung Kumey",
+      "Lepa Rada",
+      "Lohit",
+      "Longding",
+      "Lower Dibang Valley",
+      "Lower Siang",
+      "Lower Subansiri",
+      "Namsai",
+      "Pakke Kessang",
+      "Papum Pare",
+      "Shi Yomi",
+      "Siang",
+      "Tawang",
+      "Tirap",
+      "Upper Dibang Valley",
+      "Upper Siang",
+      "Upper Subansiri",
+      "West Kameng",
+      "West Siang"
+    ]
+  },
+  "IN-NL": {
+    "iso_code": "IN-NL",
+    "st_code": "13",
+    "name": "Nagaland",
+    "is_ut": false,
+    "bbox": [
+      93.3291,
+      25.1991,
+      95.2345,
+      27.0344
+    ],
+    "centroid": [
+      94.2818,
+      26.1167
+    ],
+    "district_count": 11,
+    "districts": [
+      "Dimapur",
+      "Kiphire",
+      "Kohima",
+      "Longleng",
+      "Mokokchung",
+      "Mon",
+      "Peren",
+      "Phek",
+      "Tuensang",
+      "Wokha",
+      "Zunheboto"
+    ]
+  },
+  "IN-MN": {
+    "iso_code": "IN-MN",
+    "st_code": "14",
+    "name": "Manipur",
+    "is_ut": false,
+    "bbox": [
+      92.9759,
+      23.8477,
+      94.7436,
+      25.6046
+    ],
+    "centroid": [
+      93.8597,
+      24.7262
+    ],
+    "district_count": 16,
+    "districts": [
+      "Bishnupur",
+      "Chandel",
+      "Churachandpur",
+      "Imphal East",
+      "Imphal West",
+      "Jiribam",
+      "Kakching",
+      "Kamjong",
+      "Kangpokpi",
+      "Noney",
+      "Pherzawl",
+      "Senapati",
+      "Tamenglong",
+      "Tengnoupal",
+      "Thoubal",
+      "Ukhrul"
+    ]
+  },
+  "IN-MZ": {
+    "iso_code": "IN-MZ",
+    "st_code": "15",
+    "name": "Mizoram",
+    "is_ut": false,
+    "bbox": [
+      92.2571,
+      22.011,
+      93.427,
+      24.5131
+    ],
+    "centroid": [
+      92.842,
+      23.2621
+    ],
+    "district_count": 10,
+    "districts": [
+      "Aizawl",
+      "Champhai",
+      "Hnahthial",
+      "Khawzawl",
+      "Kolasib",
+      "Lawngtlai",
+      "Lunglei",
+      "Mamit",
+      "Saiha",
+      "Serchhip"
+    ]
+  },
+  "IN-TR": {
+    "iso_code": "IN-TR",
+    "st_code": "16",
+    "name": "Tripura",
+    "is_ut": false,
+    "bbox": [
+      91.1561,
+      22.9651,
+      92.3305,
+      24.5255
+    ],
+    "centroid": [
+      91.7433,
+      23.7453
+    ],
+    "district_count": 8,
+    "districts": [
+      "Dhalai",
+      "Gomati",
+      "Khowai",
+      "North Tripura",
+      "Sipahijala",
+      "South Tripura",
+      "Unokoti",
+      "West Tripura"
+    ]
+  },
+  "IN-ML": {
+    "iso_code": "IN-ML",
+    "st_code": "17",
+    "name": "Meghalaya",
+    "is_ut": false,
+    "bbox": [
+      89.815,
+      25.03,
+      92.7923,
+      26.1188
+    ],
+    "centroid": [
+      91.3037,
+      25.5744
+    ],
+    "district_count": 11,
+    "districts": [
+      "East Garo Hills",
+      "East Jaintia Hills",
+      "East Khasi Hills",
+      "North Garo Hills",
+      "Ribhoi",
+      "South Garo Hills",
+      "South West Garo Hills",
+      "South West Khasi Hills",
+      "West Garo Hills",
+      "West Jaintia Hills",
+      "West Khasi Hills"
+    ]
+  },
+  "IN-AS": {
+    "iso_code": "IN-AS",
+    "st_code": "18",
+    "name": "Assam",
+    "is_ut": false,
+    "bbox": [
+      89.7003,
+      24.1543,
+      96.0159,
+      27.972
+    ],
+    "centroid": [
+      92.8581,
+      26.0631
+    ],
+    "district_count": 33,
+    "districts": [
+      "Baksa",
+      "Barpeta",
+      "Biswanath",
+      "Bongaigaon",
+      "Cachar",
+      "Charaideo",
+      "Chirang",
+      "Darrang",
+      "Dhemaji",
+      "Dhubri",
+      "Dibrugarh",
+      "Dima Hasao",
+      "Goalpara",
+      "Golaghat",
+      "Hailakandi",
+      "Hojai",
+      "Jorhat",
+      "Kamrup",
+      "Kamrup Metropolitan",
+      "Karbi Anglong",
+      "Karimganj",
+      "Kokrajhar",
+      "Lakhimpur",
+      "Majuli",
+      "Morigaon",
+      "Nagaon",
+      "Nalbari",
+      "Sivasagar",
+      "Sonitpur",
+      "South Salmara Mankachar",
+      "Tinsukia",
+      "Udalguri",
+      "West Karbi Anglong"
+    ]
+  },
+  "IN-WB": {
+    "iso_code": "IN-WB",
+    "st_code": "19",
+    "name": "West Bengal",
+    "is_ut": false,
+    "bbox": [
+      85.8193,
+      21.556,
+      89.8701,
+      27.22
+    ],
+    "centroid": [
+      87.8447,
+      24.388
+    ],
+    "district_count": 23,
+    "districts": [
+      "Alipurduar",
+      "Bankura",
+      "Birbhum",
+      "Cooch Behar",
+      "Dakshin Dinajpur",
+      "Darjeeling",
+      "Hooghly",
+      "Howrah",
+      "Jalpaiguri",
+      "Jhargram",
+      "Kalimpong",
+      "Kolkata",
+      "Malda",
+      "Murshidabad",
+      "Nadia",
+      "North 24 Parganas",
+      "Paschim Bardhaman",
+      "Paschim Medinipur",
+      "Purba Bardhaman",
+      "Purba Medinipur",
+      "Purulia",
+      "South 24 Parganas",
+      "Uttar Dinajpur"
+    ]
+  },
+  "IN-JH": {
+    "iso_code": "IN-JH",
+    "st_code": "20",
+    "name": "Jharkhand",
+    "is_ut": false,
+    "bbox": [
+      83.3297,
+      21.9835,
+      87.9601,
+      25.3311
+    ],
+    "centroid": [
+      85.6449,
+      23.6573
+    ],
+    "district_count": 24,
+    "districts": [
+      "Bokaro",
+      "Chatra",
+      "Deoghar",
+      "Dhanbad",
+      "Dumka",
+      "East Singhbhum",
+      "Garhwa",
+      "Giridih",
+      "Godda",
+      "Gumla",
+      "Hazaribagh",
+      "Jamtara",
+      "Khunti",
+      "Koderma",
+      "Latehar",
+      "Lohardaga",
+      "Pakur",
+      "Palamu",
+      "Ramgarh",
+      "Ranchi",
+      "Sahibganj",
+      "Saraikela-Kharsawan",
+      "Simdega",
+      "West Singhbhum"
+    ]
+  },
+  "IN-OR": {
+    "iso_code": "IN-OR",
+    "st_code": "21",
+    "name": "Odisha",
+    "is_ut": false,
+    "bbox": [
+      81.3968,
+      17.818,
+      87.4845,
+      22.5568
+    ],
+    "centroid": [
+      84.4407,
+      20.1874
+    ],
+    "district_count": 30,
+    "districts": [
+      "Angul",
+      "Balangir",
+      "Balasore",
+      "Bargarh",
+      "Bhadrak",
+      "Boudh",
+      "Cuttack",
+      "Deogarh",
+      "Dhenkanal",
+      "Gajapati",
+      "Ganjam",
+      "Jagatsinghpur",
+      "Jajpur",
+      "Jharsuguda",
+      "Kalahandi",
+      "Kandhamal",
+      "Kendrapara",
+      "Kendujhar",
+      "Khordha",
+      "Koraput",
+      "Malkangiri",
+      "Mayurbhanj",
+      "Nabarangapur",
+      "Nayagarh",
+      "Nuapada",
+      "Puri",
+      "Rayagada",
+      "Sambalpur",
+      "Subarnapur",
+      "Sundargarh"
+    ]
+  },
+  "IN-CT": {
+    "iso_code": "IN-CT",
+    "st_code": "22",
+    "name": "Chhattisgarh",
+    "is_ut": false,
+    "bbox": [
+      80.2714,
+      17.7947,
+      84.3971,
+      24.102
+    ],
+    "centroid": [
+      82.3342,
+      20.9483
+    ],
+    "district_count": 27,
+    "districts": [
+      "Balod",
+      "Baloda Bazar",
+      "Balrampur",
+      "Bametara",
+      "Bastar",
+      "Bijapur",
+      "Bilaspur",
+      "Dakshin Bastar Dantewada",
+      "Dhamtari",
+      "Durg",
+      "Gariaband",
+      "Janjgir Champa",
+      "Jashpur",
+      "Kabeerdham",
+      "Kondagaon",
+      "Korba",
+      "Koriya",
+      "Mahasamund",
+      "Mungeli",
+      "Narayanpur",
+      "Raigarh",
+      "Raipur",
+      "Rajnandgaon",
+      "Sukma",
+      "Surajpur",
+      "Surguja",
+      "Uttar Bastar Kanker"
+    ]
+  },
+  "IN-MP": {
+    "iso_code": "IN-MP",
+    "st_code": "23",
+    "name": "Madhya Pradesh",
+    "is_ut": false,
+    "bbox": [
+      74.0537,
+      21.0762,
+      82.8129,
+      26.8694
+    ],
+    "centroid": [
+      78.4333,
+      23.9728
+    ],
+    "district_count": 52,
+    "districts": [
+      "Agar Malwa",
+      "Alirajpur",
+      "Anuppur",
+      "Ashoknagar",
+      "Balaghat",
+      "Barwani",
+      "Betul",
+      "Bhind",
+      "Bhopal",
+      "Burhanpur",
+      "Chhatarpur",
+      "Chhindwara",
+      "Damoh",
+      "Datia",
+      "Dewas",
+      "Dhar",
+      "Dindori",
+      "Guna",
+      "Gwalior",
+      "Harda",
+      "Hoshangabad",
+      "Indore",
+      "Jabalpur",
+      "Jhabua",
+      "Katni",
+      "Khandwa",
+      "Khargone",
+      "Mandla",
+      "Mandsaur",
+      "Morena",
+      "Narsinghpur",
+      "Neemuch",
+      "Niwari",
+      "Panna",
+      "Raisen",
+      "Rajgarh",
+      "Ratlam",
+      "Rewa",
+      "Sagar",
+      "Satna",
+      "Sehore",
+      "Seoni",
+      "Shahdol",
+      "Shajapur",
+      "Sheopur",
+      "Shivpuri",
+      "Sidhi",
+      "Singrauli",
+      "Tikamgarh",
+      "Ujjain",
+      "Umaria",
+      "Vidisha"
+    ]
+  },
+  "IN-GJ": {
+    "iso_code": "IN-GJ",
+    "st_code": "24",
+    "name": "Gujarat",
+    "is_ut": false,
+    "bbox": [
+      68.1006,
+      20.1207,
+      74.465,
+      24.7124
+    ],
+    "centroid": [
+      71.2828,
+      22.4166
+    ],
+    "district_count": 34,
+    "districts": [
+      "Ahmedabad",
+      "Amreli",
+      "Anand",
+      "Aravalli",
+      "Banaskantha",
+      "Bharuch",
+      "Bhavnagar",
+      "Botad",
+      "Chhota Udaipur",
+      "Dahod",
+      "Dang",
+      "Devbhumi Dwarka",
+      "Gandhinagar",
+      "Gir Somnath",
+      "Jamnagar",
+      "Junagadh",
+      "Kheda",
+      "Kutch",
+      "Mahisagar",
+      "Mehsana",
+      "Morbi",
+      "Narmada",
+      "Navsari",
+      "Panchmahal",
+      "Patan",
+      "Porbandar",
+      "Rajkot",
+      "Sabarkantha",
+      "Surat",
+      "Surendranagar",
+      "Tapi",
+      "Vadodara",
+      "Valsad",
+      "Vav-Tharad"
+    ]
+  },
+  "IN-DH": {
+    "iso_code": "IN-DH",
+    "st_code": "26",
+    "name": "Dadra and Nagar Haveli and Daman and Diu",
+    "is_ut": true,
+    "bbox": [
+      70.9204,
+      20.0864,
+      73.2111,
+      20.7421
+    ],
+    "centroid": [
+      72.0657,
+      20.4142
+    ],
+    "district_count": 3,
+    "districts": [
+      "Dadra and Nagar Haveli",
+      "Daman",
+      "Diu"
+    ]
+  },
+  "IN-MH": {
+    "iso_code": "IN-MH",
+    "st_code": "27",
+    "name": "Maharashtra",
+    "is_ut": false,
+    "bbox": [
+      72.6545,
+      15.6115,
+      80.8953,
+      22.0303
+    ],
+    "centroid": [
+      76.7749,
+      18.8209
+    ],
+    "district_count": 35,
+    "districts": [
+      "Ahmednagar",
+      "Akola",
+      "Amravati",
+      "Aurangabad",
+      "Beed",
+      "Bhandara",
+      "Buldhana",
+      "Chandrapur",
+      "Dhule",
+      "Gadchiroli",
+      "Gondia",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Mumbai",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Osmanabad",
+      "Palghar",
+      "Parbhani",
+      "Pune",
+      "Raigad",
+      "Ratnagiri",
+      "Sangli",
+      "Satara",
+      "Sindhudurg",
+      "Solapur",
+      "Thane",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
+    ]
+  },
+  "IN-KA": {
+    "iso_code": "IN-KA",
+    "st_code": "29",
+    "name": "Karnataka",
+    "is_ut": false,
+    "bbox": [
+      74.0858,
+      11.5945,
+      78.5862,
+      18.4422
+    ],
+    "centroid": [
+      76.336,
+      15.0183
+    ],
+    "district_count": 30,
+    "districts": [
+      "Bagalkote",
+      "Ballari",
+      "Belagavi",
+      "Bengaluru Rural",
+      "Bengaluru Urban",
+      "Bidar",
+      "Chamarajanagara",
+      "Chikkaballapura",
+      "Chikkamagaluru",
+      "Chitradurga",
+      "Dakshina Kannada",
+      "Davanagere",
+      "Dharwad",
+      "Gadag",
+      "Hassan",
+      "Haveri",
+      "Kalaburagi",
+      "Kodagu",
+      "Kolar",
+      "Koppal",
+      "Mandya",
+      "Mysuru",
+      "Raichur",
+      "Ramanagara",
+      "Shivamogga",
+      "Tumakuru",
+      "Udupi",
+      "Uttara Kannada",
+      "Vijayapura",
+      "Yadgir"
+    ]
+  },
+  "IN-GA": {
+    "iso_code": "IN-GA",
+    "st_code": "30",
+    "name": "Goa",
+    "is_ut": false,
+    "bbox": [
+      73.6851,
+      14.9008,
+      74.3259,
+      15.7504
+    ],
+    "centroid": [
+      74.0055,
+      15.3256
+    ],
+    "district_count": 2,
+    "districts": [
+      "North Goa",
+      "South Goa"
+    ]
+  },
+  "IN-LD": {
+    "iso_code": "IN-LD",
+    "st_code": "31",
+    "name": "Lakshadweep",
+    "is_ut": true,
+    "bbox": [
+      73.0184,
+      8.2635,
+      73.0536,
+      8.2759
+    ],
+    "centroid": [
+      73.036,
+      8.2697
+    ],
+    "district_count": 1,
+    "districts": [
+      "Lakshadweep"
+    ]
+  },
+  "IN-KL": {
+    "iso_code": "IN-KL",
+    "st_code": "32",
+    "name": "Kerala",
+    "is_ut": false,
+    "bbox": [
+      74.8687,
+      8.2924,
+      77.4026,
+      12.7589
+    ],
+    "centroid": [
+      76.1357,
+      10.5256
+    ],
+    "district_count": 14,
+    "districts": [
+      "Alappuzha",
+      "Ernakulam",
+      "Idukki",
+      "Kannur",
+      "Kasaragod",
+      "Kollam",
+      "Kottayam",
+      "Kozhikode",
+      "Malappuram",
+      "Palakkad",
+      "Pathanamthitta",
+      "Thiruvananthapuram",
+      "Thrissur",
+      "Wayanad"
+    ]
+  },
+  "IN-TN": {
+    "iso_code": "IN-TN",
+    "st_code": "33",
+    "name": "Tamil Nadu",
+    "is_ut": false,
+    "bbox": [
+      76.2343,
+      8.0765,
+      80.3448,
+      13.5645
+    ],
+    "centroid": [
+      78.2895,
+      10.8205
+    ],
+    "district_count": 37,
+    "districts": [
+      "Ariyalur",
+      "Chengalpattu",
+      "Chennai",
+      "Coimbatore",
+      "Cuddalore",
+      "Dharmapuri",
+      "Dindigul",
+      "Erode",
+      "Kallakurichi",
+      "Kancheepuram",
+      "Kanyakumari",
+      "Karur",
+      "Krishnagiri",
+      "Madurai",
+      "Nagapattinam",
+      "Namakkal",
+      "Nilgiris",
+      "Perambalur",
+      "Pudukkottai",
+      "Ramanathapuram",
+      "Ranipet",
+      "Salem",
+      "Sivaganga",
+      "Tenkasi",
+      "Thanjavur",
+      "Theni",
+      "Thiruvallur",
+      "Thiruvarur",
+      "Thoothukkudi",
+      "Tiruchirappalli",
+      "Tirunelveli",
+      "Tirupathur",
+      "Tiruppur",
+      "Tiruvannamalai",
+      "Vellore",
+      "Viluppuram",
+      "Virudhunagar"
+    ]
+  },
+  "IN-PY": {
+    "iso_code": "IN-PY",
+    "st_code": "34",
+    "name": "Puducherry",
+    "is_ut": true,
+    "bbox": [
+      75.537,
+      10.8274,
+      82.27,
+      16.7375
+    ],
+    "centroid": [
+      78.9035,
+      13.7824
+    ],
+    "district_count": 4,
+    "districts": [
+      "Karaikal",
+      "Mahe",
+      "Puducherry",
+      "Yanam"
+    ]
+  },
+  "IN-AN": {
+    "iso_code": "IN-AN",
+    "st_code": "35",
+    "name": "Andaman and Nicobar Islands",
+    "is_ut": true,
+    "bbox": [
+      92.3779,
+      6.7664,
+      93.9148,
+      13.5742
+    ],
+    "centroid": [
+      93.1464,
+      10.1703
+    ],
+    "district_count": 3,
+    "districts": [
+      "Nicobars",
+      "North and Middle Andaman",
+      "South Andaman"
+    ]
+  },
+  "IN-TG": {
+    "iso_code": "IN-TG",
+    "st_code": "36",
+    "name": "Telangana",
+    "is_ut": false,
+    "bbox": [
+      77.242,
+      15.8411,
+      81.3097,
+      19.9118
+    ],
+    "centroid": [
+      79.2759,
+      17.8765
+    ],
+    "district_count": 33,
+    "districts": [
+      "Adilabad",
+      "Bhadradri Kothagudem",
+      "Hyderabad",
+      "Jagtial",
+      "Jangaon",
+      "Jayashankar Bhupalapally",
+      "Jogulamba Gadwal",
+      "Kamareddy",
+      "Karimnagar",
+      "Khammam",
+      "Komaram Bheem",
+      "Mahabubabad",
+      "Mahabubnagar",
+      "Mancherial",
+      "Medak",
+      "Medchal Malkajgiri",
+      "Mulugu",
+      "Nagarkurnool",
+      "Nalgonda",
+      "Narayanpet",
+      "Nirmal",
+      "Nizamabad",
+      "Peddapalli",
+      "Rajanna Sircilla",
+      "Ranga Reddy",
+      "Sangareddy",
+      "Siddipet",
+      "Suryapet",
+      "Vikarabad",
+      "Wanaparthy",
+      "Warangal Rural",
+      "Warangal Urban",
+      "Yadadri Bhuvanagiri"
+    ]
+  },
+  "IN-AP": {
+    "iso_code": "IN-AP",
+    "st_code": "37",
+    "name": "Andhra Pradesh",
+    "is_ut": false,
+    "bbox": [
+      76.7603,
+      12.627,
+      84.7641,
+      19.1185
+    ],
+    "centroid": [
+      80.7622,
+      15.8727
+    ],
+    "district_count": 13,
+    "districts": [
+      "Anantapur",
+      "Chittoor",
+      "East Godavari",
+      "Guntur",
+      "Krishna",
+      "Kurnool",
+      "Prakasam",
+      "S.P.S. Nellore",
+      "Srikakulam",
+      "Visakhapatnam",
+      "Vizianagaram",
+      "West Godavari",
+      "Y.S.R. Kadapa"
+    ]
+  },
+  "IN-LA": {
+    "iso_code": "IN-LA",
+    "st_code": "38",
+    "name": "Ladakh",
+    "is_ut": true,
+    "bbox": [
+      72.5306,
+      32.3382,
+      80.3264,
+      37.077
+    ],
+    "centroid": [
+      76.4285,
+      34.7076
+    ],
+    "district_count": 2,
+    "districts": [
+      "Kargil",
+      "Leh"
+    ]
+  }
+}

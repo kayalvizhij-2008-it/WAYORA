@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-editorial: "Newsreader", Georgia, serif;
+    --font-sans: "Atkinson Hyperlegible Next", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    /* Refined WAYORA Obsidian + Forest Identity */
+    --wayora-obsidian: #101A16;
+    --wayora-forest-deep: #173D30;
+    --wayora-emerald: #28664A;
+    --wayora-jade: #40916C;
+    --wayora-sage: #74C69D;
+    --wayora-gold: #C5A46D;
+    --wayora-ivory: #E9E5D9;
+    --wayora-ivory-soft: #F4F1E8;
+    --wayora-ivory-elevated: #E3DEC9;
+    --wayora-ivory-border: #D2CCB8;
+    --wayora-muted: #A5B0A8;
+
+    --wayora-charcoal: #101A16;
+    --wayora-dark-surface: #14221C;
+    --wayora-dark-card: #182922;
+    --wayora-dark-border: rgba(233, 229, 217, 0.12);
+    --wayora-font-scale: 1;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    font-size: calc(16px * var(--wayora-font-scale));
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Accessible visible focus rings across obsidian & warm ivory surfaces */
+  :focus-visible {
+    outline: 2px solid #C5A46D;
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion system preference OR manual Accessibility Center toggle */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.wayora-reduced-motion *,
+html.wayora-reduced-motion *::before,
+html.wayora-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.wayora-text-scale-large {
+  --wayora-font-scale: 1.15;
+}
+
+html.wayora-spacing-relaxed body {
+  letter-spacing: 0.018em;
+  line-height: 1.68;
+}
+
+html.wayora-spacing-wide body {
+  letter-spacing: 0.045em;
+  word-spacing: 0.12em;
+  line-height: 1.85;
+}
+
+html.wayora-enhanced-focus *:focus-visible {
+  outline: 3px solid #C5A46D !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(197, 164, 109, 0.24) !important;
+}
+
+html.wayora-large-targets button:not([data-compact="true"]),
+html.wayora-large-targets a[role="button"],
+html.wayora-large-targets select,
+html.wayora-large-targets input[type="text"],
+html.wayora-large-targets input[type="email"],
+html.wayora-large-targets input[type="password"] {
+  min-height: 44px;
+}
+
+html.wayora-high-contrast {
+  --wayora-ivory: #FFFFFF;
+  --wayora-ivory-soft: #FFFFFF;
+  --wayora-ivory-elevated: #ECE8DA;
+  --wayora-ivory-border: #173D30;
+  --wayora-obsidian: #060B09;
+  --wayora-muted: #D9E2DC;
+}
+
+html.wayora-high-contrast body {
+  contrast: 1.05;
+}
+
+html.wayora-distraction-reduced .wayora-decorative-blur {
+  display: none !important;
+}
+
+/* MapLibre control integration */
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background: rgba(16, 26, 22, 0.86) !important;
+  color: rgba(233, 229, 217, 0.82) !important;
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #C5A46D !important;
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(20, 34, 28, 0.94) !important;
+  border: 1px solid rgba(233, 229, 217, 0.14) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  filter: invert(0.92);
+}
+
+.maplibregl-popup-content {
+  border-radius: 12px !important;
+  border: 1px solid #173D30 !important;
+  background: #F4F1E8 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(40, 102, 74, 0.42);
+  border-radius: 9999px;
+}
