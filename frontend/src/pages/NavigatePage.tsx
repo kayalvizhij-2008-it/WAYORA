@@ -1028,8 +1028,12 @@ export function NavigatePage() {
               <button
                 type="button"
                 onClick={() => {
-                  setShowTwin((v) => !v);
-                  setTwinOpen(true);
+                  if (!twinOpen) {
+                    setTwinOpen(true);
+                    setShowTwin(true);
+                  } else {
+                    setTwinOpen(false);
+                  }
                 }}
                 aria-pressed={showTwin}
                 className={`inline-flex h-9 items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold shadow-xl backdrop-blur ${
@@ -1085,14 +1089,27 @@ export function NavigatePage() {
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#A5B0A8]">
                       Digital Twin layers
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => setTwinOpen(false)}
-                      className="rounded p-0.5 text-[#A5B0A8] hover:text-white"
-                      aria-label="Close Digital Twin layers panel"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowTwin((v) => !v)}
+                        aria-pressed={showTwin}
+                        aria-label="Draw Digital Twin area layers on the map"
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          showTwin ? "bg-[#74C69D] text-[#101A16]" : "bg-[#173D30] text-[#A5B0A8]"
+                        }`}
+                      >
+                        {showTwin ? "On map" : "Hidden"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTwinOpen(false)}
+                        className="rounded p-0.5 text-[#A5B0A8] hover:text-white"
+                        aria-label="Close Digital Twin layers panel"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-1 grid grid-cols-2 gap-1">
                     {(twinData?.modes ?? []).length === 0 &&
@@ -1169,6 +1186,11 @@ export function NavigatePage() {
                         ? `${twinData.counts.total} features within ${twinData.radius_m} m · ${twinData.counts.barrier} barrier(s) · ${twinData.counts.verified_accessible} verified · ${twinData.evidence_coverage_pct}% carry accessibility tags`
                         : "Area layers are off until data loads."}
                   </p>
+                  {!showTwin && twinData && (
+                    <p className="mt-1 px-1 text-[10px] leading-snug text-[#C5A46D]">
+                      Layers are hidden. Press “On map” to draw them again.
+                    </p>
+                  )}
                   {twinNotice && (
                     <p className="mt-1 px-1 text-[10px] leading-snug text-[#E07A5F]">{twinNotice}</p>
                   )}
