@@ -166,6 +166,50 @@ CORRIDORS = [
 
 
 @app.get("/health")
+@app.get("/api/supabase/status")
+def supabase_status() -> dict[str, Any]:
+    """Tell the client whether the cloud store is set up and answering.
+
+    Only booleans and status text leave this endpoint. Keys never do.
+    """
+    url = settings.supabase_url.strip().rstrip("/")
+    key = settings.supabase_service_role_key.strip()
+    if not url or not key:
+        return {
+            "configured": False,
+            "reachable": False,
+            "detail": "Supabase values are not set on this server.",
+        }
+    headers = {"apikey": key, "Authorization": f"Bearer {key}"}
+    try:
+        res = httpx.get(
+            f"{url}/rest/v1/barriers",
+            params={"select": "id", "limit": 1},
+            headers={**headers, "Prefer": "count=exact"},
+            timeout=10.0,
+        )
+    except httpx.HTTPError:
+        return {
+            "configured": True,
+            "reachable": False,
+            "detail": "The Supabase project did not answer. Check the project URL and network.",
+        }
+    if res.status_code >= 400:
+        return {
+            "configured": True,
+            "reachable": False,
+            "detail": f"Supabase answered with HTTP {res.status_code}. Run backend/schema_supabase.sql.",
+        }
+    count_text = (res.headers.get("content-range") or "").split("/")[-1]
+    rows = int(count_text) if count_text.isdigit() else len(res.json() or [])
+    return {
+        "configured": True,
+        "reachable": True,
+        "barriers_in_cloud": rows,
+        "detail": "Cloud store is connected.",
+    }
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {
@@ -174,6 +218,9 @@ def health() -> dict[str, Any]:
         "version": settings.app_version,
         "recommended_poll_s": settings.barrier_poll_default_s,
         "elevenlabs_configured": bool(settings.elevenlabs_api_key.strip()),
+        "supabase_configured": bool(
+            settings.supabase_url.strip() and settings.supabase_service_role_key.strip()
+        ),
         "endpoints": {
             "nominatim": settings.nominatim_url,
             "overpass": settings.overpass_url,

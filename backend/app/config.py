@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     gemini_api_key: str = ""
 
+    # Supabase (optional). The service-role key stays on the server only and
+    # is never sent to the browser.
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+    supabase_service_role_key: str = ""
+
     # Session & Rate Limits
     wayora_session_secret: str = "wayora-local-dev-session-secret"
     voice_rate_limit_per_min: int = 30

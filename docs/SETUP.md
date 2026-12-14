@@ -104,6 +104,52 @@ Language handling: Tamil speech returns a Tamil reply and Tamil audio; Hindi ret
 
 Privacy: audio requires explicit consent, is forwarded in memory only, and is never written to disk. History can be turned off per session.
 
+## Supabase (accounts, cloud barrier reports, photo storage)
+
+Supabase is optional. With no keys, WAYORA keeps its local SQLite accounts and the report page stores to the local API. With keys, the browser signs people in through Supabase and mirrors each barrier report and photo to the cloud.
+
+1. Create a project at <https://supabase.com/dashboard> (free plan is enough). Pick the region nearest to your users.
+2. Open **SQL Editor**, paste `backend/schema_supabase.sql`, and run it. It creates the profile trigger, `barriers`, `barrier_photos`, the row-level policies and the private `barrier-photos` bucket. Running it again is safe.
+3. Open **Project Settings → API** and copy:
+   - Project URL → `SUPABASE_URL` (server) and `VITE_SUPABASE_URL` (frontend build)
+   - anon public key → `SUPABASE_ANON_KEY` (server) and `VITE_SUPABASE_ANON_KEY` (frontend build)
+   - service_role key → `SUPABASE_SERVICE_ROLE_KEY` (**server only**, never in the frontend or in git)
+4. Restart the backend. `GET /api/supabase/status` answers `{"configured": true, "reachable": true, ...}` when the cloud store is connected. It never returns a key.
+5. Build the frontend with the two `VITE_` values set.
+
+Row rules: a published report is readable by everyone, because accessibility evidence is public. Only the owner may change or delete their own report, and a photo can only be uploaded into that user's own folder. The browser only ever holds the anon key.
+
+## Deployment
+
+### Backend on Render
+
+`render.yaml` at the repository root defines the service: Python 3.13, `pip install -r requirements.txt`, `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, region Singapore.
+
+1. `render login` (the CLI prints a one-time device code and a link).
+2. Create the service from the blueprint, or deploy the existing one.
+3. Add these environment variables in the dashboard:
+   - `CORS_ORIGINS` — a JSON list with the deployed site, e.g. `["https://wayora.vercel.app"]`
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+4. Test `https://<service>.onrender.com/api/health` and `/api/supabase/status`.
+
+Note: the free Render plan has no persistent disk. The SQLite file and uploaded images reset on each deploy, so the cloud copy in Supabase is the durable one.
+
+### Frontend on Vercel
+
+The site calls the API with relative `/api` paths. In production Vercel must forward those paths to the Render service. Add `frontend/vercel.json`:
+
+```json
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://<service>.onrender.com/api/$1" },
+    { "source": "/uploads/(.*)", "destination": "https://<service>.onrender.com/uploads/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+```
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project, then build with `npm run build` and output `dist`.
+
 ## Troubleshooting
 
 - Blank map: check WebGL support in the browser. The map automatically falls back to a text and keyboard node list.

@@ -1,5 +1,21 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api, getStoredAuthToken, setStoredAuthToken } from "../lib/api";
+import { cloudSignIn, cloudSignOut, cloudSignUp, supabase, supabaseConfigured } from "../lib/supabase";
+import type { Session } from "@supabase/supabase-js";
+
+/** Map a Supabase session to the session shape the UI already uses. */
+function sessionFromCloud(session: Session): AuthSession {
+  const meta = session.user.user_metadata || {};
+  const email = session.user.email || "";
+  return {
+    authenticated: true,
+    user_id: session.user.id,
+    role: "traveler",
+    name: meta.full_name || meta.name || email.split("@")[0] || "WAYORA traveler",
+    email,
+    expires_at: session.expires_at ? new Date(session.expires_at * 1000).toISOString() : undefined,
+  };
+}
 import type {
   AccessibilityDNA,
   AccessibilityPreferences,
@@ -614,7 +630,14 @@ export function WayoraProvider({ children }: { children: React.ReactNode }) {
             })
             .catch(() => undefined);
         }
-        if (getStoredAuthToken() && api.getAuthMe) {
+        if (supabaseConfigured && supabase) {
+          supabase.auth
+            .getSession()
+            .then(({ data }) => {
+              if (active && data.session) setAuthSession(sessionFromCloud(data.session));
+            })
+            .catch(() => undefined);
+        } else if (getStoredAuthToken() && api.getAuthMe) {
           api.getAuthMe().then((me) => active && setAuthSession(me)).catch(() => undefined);
         }
       } catch (err: any) {
@@ -709,6 +732,13 @@ export function WayoraProvider({ children }: { children: React.ReactNode }) {
 
   const loginAccount = useCallback(
     async (email: string, password: string) => {
+      if (supabaseConfigured) {
+        const session = await cloudSignIn(email, password);
+        const next = sessionFromCloud(session);
+        setAuthSession(next);
+        announce(`Signed in as ${next.name}.`, { visualTitle: "Session Active", tone: "success" });
+        return;
+      }
       const res = await api.login(email, password);
       setStoredAuthToken(res.token);
       setAuthSession({
@@ -726,6 +756,13 @@ export function WayoraProvider({ children }: { children: React.ReactNode }) {
 
   const registerAccount = useCallback(
     async (name: string, email: string, password: string, preferredLanguage: string) => {
+      if (supabaseConfigured) {
+        const session = await cloudSignUp(name, email, password, preferredLanguage);
+        const next = sessionFromCloud(session);
+        setAuthSession(next);
+        announce(`Account created for ${next.name}.`, { visualTitle: "Welcome to WAYORA", tone: "success" });
+        return;
+      }
       const res = await api.register(name, email, password, preferredLanguage);
       setStoredAuthToken(res.token);
       setAuthSession({
@@ -742,10 +779,14 @@ export function WayoraProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logoutAccount = useCallback(async () => {
-    try {
-      await api.logout();
-    } catch {
-      // clear local token even if offline
+    if (supabaseConfigured) {
+      await cloudSignOut();
+    } else {
+      try {
+        await api.logout();
+      } catch {
+        // clear local token even if offline
+      }
     }
     setStoredAuthToken(null);
     setAuthSession({ authenticated: false, role: "traveler", name: "Guest Navigator", email: null });

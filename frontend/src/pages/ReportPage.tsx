@@ -16,6 +16,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { WayoraMap } from "../components/WayoraMap";
 import { useWayora } from "../context/WayoraContext";
 import { api } from "../lib/api";
+import { cloudCreateBarrier, supabaseConfigured } from "../lib/supabase";
 
 const CATEGORIES = [
   { id: "broken_elevator", label: "Broken / Out-of-Service Elevator" },
@@ -77,6 +78,7 @@ export function ReportPage() {
     image_analysis: Record<string, any>;
   } | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -84,6 +86,7 @@ export function ReportPage() {
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPhotoFile(file);
     setUploading(true);
     setErrorMsg(null);
     try {
@@ -139,9 +142,28 @@ export function ReportPage() {
       await api.createBarrier(payload);
       await refreshAll();
       setFeedback("Barrier logged and active in routing & Temporary Accessibility Memory.");
+      if (supabaseConfigured) {
+        const cloud = await cloudCreateBarrier(
+          {
+            title: payload.title,
+            category: payload.category,
+            severity: severity as "low" | "medium" | "high",
+            description: payload.description,
+            lat: payload.lat,
+            lng: payload.lng,
+          },
+          photoFile
+        );
+        setFeedback(
+          cloud.ok
+            ? "Barrier logged and saved to your account."
+            : `Barrier logged on this device. ${cloud.message}`
+        );
+      }
       setTitle("");
       setDescription("");
       setUploadedImg(null);
+      setPhotoFile(null);
     } catch (err: any) {
       enqueueOfflineBarrier(payload);
       setFeedback("Network unavailable — saved safely in offline queue.");

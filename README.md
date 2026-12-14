@@ -236,6 +236,37 @@ WAYORA stands for a future where the ability to move, explore, and participate i
 
 ---
 
+## Run WAYORA locally
+
+```bash
+# backend
+cd backend && python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# frontend
+cd frontend && npm install && npm run dev
+```
+
+The site opens at `http://127.0.0.1:5173` and calls the API through the Vite proxy.
+
+## Accounts, cloud reports and photos
+
+WAYORA works with no cloud account. To let people sign in, keep their barrier
+reports in the cloud and store evidence photos, create a Supabase project and run
+`backend/schema_supabase.sql`. Then set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
+`SUPABASE_SERVICE_ROLE_KEY` on the server, and `VITE_SUPABASE_URL` with
+`VITE_SUPABASE_ANON_KEY` for the frontend build. The anon key is public; the
+service-role key stays on the server only.
+
+## Deployment
+
+- Backend: Render blueprint in `render.yaml`, health check `/api/health`.
+- Frontend: Vercel, output `dist`, `/api` forwarded to the Render service.
+
+Step-by-step instructions are in [`docs/SETUP.md`](docs/SETUP.md).
+
+---
+
 <p align="center">
   Built with purpose. Designed for inclusion. Driven by impact.
 </p>

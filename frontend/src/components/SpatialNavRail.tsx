@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useWayora } from "../context/WayoraContext";
+import { supabaseConfigured } from "../lib/supabase";
 
 export const WAYORA_NAV_ITEMS = [
   { to: "/", label: "Overview", icon: Home, group: "journey" },
@@ -68,8 +69,11 @@ export function SpatialNavRail({ variant = "floating-dark" }: SpatialNavRailProp
   const [expanded, setExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [email, setEmail] = useState("authority@wayora.in");
-  const [password, setPassword] = useState("wayora-authority");
+  const [authMode, setAuthMode] = useState<"signin" | "register">("signin");
+  const [name, setName] = useState("");
+  const [language, setLanguage] = useState("en");
+  const [email, setEmail] = useState(supabaseConfigured ? "" : "authority@wayora.in");
+  const [password, setPassword] = useState(supabaseConfigured ? "" : "wayora-authority");
   const [authErr, setAuthErr] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -83,6 +87,7 @@ export function SpatialNavRail({ variant = "floating-dark" }: SpatialNavRailProp
     activeProfile,
     authSession,
     loginAccount,
+    registerAccount,
     logoutAccount,
   } = useWayora();
 
@@ -96,7 +101,13 @@ export function SpatialNavRail({ variant = "floating-dark" }: SpatialNavRailProp
     setAuthBusy(true);
     setAuthErr(null);
     try {
-      await loginAccount(email, password);
+      if (authMode === "register") {
+        if (name.trim().length < 2) throw new Error("Please enter your name.");
+        if (password.length < 6) throw new Error("Use a password of at least 6 characters.");
+        await registerAccount(name.trim(), email.trim(), password, language);
+      } else {
+        await loginAccount(email.trim(), password);
+      }
       setAuthModalOpen(false);
     } catch (err: any) {
       setAuthErr(err?.message || "Sign-in failed");
@@ -343,8 +354,12 @@ export function SpatialNavRail({ variant = "floating-dark" }: SpatialNavRailProp
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-mono-num uppercase text-[#C5A46D]">Session Authentication</p>
-                <h2 className="font-display text-lg font-semibold">Sign in to WAYORA</h2>
+                <p className="text-[10px] font-mono-num uppercase text-[#C5A46D]">
+                  {supabaseConfigured ? "Secure cloud session" : "Session Authentication"}
+                </p>
+                <h2 className="font-display text-lg font-semibold">
+                  {authMode === "register" ? "Create your WAYORA account" : "Sign in to WAYORA"}
+                </h2>
               </div>
               <button
                 type="button"
@@ -355,14 +370,49 @@ export function SpatialNavRail({ variant = "floating-dark" }: SpatialNavRailProp
               </button>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#14221C] p-3 text-[11px] text-[#A5B0A8] space-y-1">
-              <div className="font-semibold text-[#E9E5D9]">Quick Demo Accounts:</div>
-              <div>Authority: <code>authority@wayora.in</code> / <code>wayora-authority</code></div>
-              <div>Caregiver: <code>caregiver@wayora.in</code> / <code>wayora-caregiver</code></div>
-              <div>Traveler: <code>traveler@wayora.in</code> / <code>wayora-traveler</code></div>
-            </div>
+            {supabaseConfigured ? (
+              <p className="rounded-xl border border-white/10 bg-[#14221C] p-3 text-[11px] text-[#A5B0A8]">
+                Your account keeps your barrier reports and photos with you. Only you can change your own
+                records.
+              </p>
+            ) : (
+              <div className="rounded-xl border border-white/10 bg-[#14221C] p-3 text-[11px] text-[#A5B0A8] space-y-1">
+                <div className="font-semibold text-[#E9E5D9]">Quick Demo Accounts:</div>
+                <div>Authority: <code>authority@wayora.in</code> / <code>wayora-authority</code></div>
+                <div>Caregiver: <code>caregiver@wayora.in</code> / <code>wayora-caregiver</code></div>
+                <div>Traveler: <code>traveler@wayora.in</code> / <code>wayora-traveler</code></div>
+              </div>
+            )}
 
             <form onSubmit={handleLoginSubmit} className="space-y-3 text-xs">
+              {authMode === "register" && (
+                <>
+                  <label className="block">
+                    Your name
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="name"
+                      className="mt-1 w-full rounded-xl border border-white/15 bg-[#14221C] px-3 py-2 text-[#E9E5D9]"
+                    />
+                  </label>
+                  <label className="block">
+                    Preferred language
+                    <select
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-white/15 bg-[#14221C] px-3 py-2 text-[#E9E5D9]"
+                    >
+                      <option value="en">English</option>
+                      <option value="hi">हिन्दी (Hindi)</option>
+                      <option value="ta">தமிழ் (Tamil)</option>
+                      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    </select>
+                  </label>
+                </>
+              )}
               <label className="block">
                 Email
                 <input
@@ -391,7 +441,23 @@ export function SpatialNavRail({ variant = "floating-dark" }: SpatialNavRailProp
                 disabled={authBusy}
                 className="w-full rounded-xl bg-[#C5A46D] py-2.5 font-semibold text-[#101A16] hover:bg-[#D5B67E] disabled:opacity-60"
               >
-                {authBusy ? "Authenticating…" : "Sign In"}
+                {authBusy
+                  ? "Please wait…"
+                  : authMode === "register"
+                    ? "Create account"
+                    : "Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthErr(null);
+                  setAuthMode((m) => (m === "signin" ? "register" : "signin"));
+                }}
+                className="w-full rounded-xl border border-white/15 py-2 text-[11px] text-[#C9D3CC] hover:bg-white/5"
+              >
+                {authMode === "register"
+                  ? "I already have an account"
+                  : "New here? Create an account"}
               </button>
             </form>
           </div>

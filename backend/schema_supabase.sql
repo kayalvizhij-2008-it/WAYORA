@@ -49,10 +49,10 @@ create table if not exists public.barriers (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id) on delete set null,
   title text not null check (char_length(title) between 3 and 200),
+  -- These are the categories the report page offers, so the two stay in step.
   category text not null check (category in (
-    'stairs', 'steep_slope', 'missing_ramp', 'broken_pavement', 'no_kerb_cut',
-    'narrow_passage', 'obstruction', 'no_tactile_paving', 'noisy_crossing',
-    'unsafe_crossing', 'other'
+    'broken_elevator', 'blocked_footpath', 'missing_curb_cut', 'steep_temporary_ramp',
+    'construction', 'loud_crowd_hazard', 'poor_lighting', 'closed_entrance', 'other'
   )),
   severity text not null default 'medium' check (severity in ('low', 'medium', 'high')),
   description text,
