@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://wayora-api.vercel.app/api/:path*",
+      "has": [{ "type": "host", "value": "wayora-opal.vercel.app" }]
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://wayora-api.vercel.app/uploads/:path*",
+      "has": [{ "type": "host", "value": "wayora-opal.vercel.app" }]
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html",
+      "missing": [{ "type": "host", "value": "wayora-api.vercel.app" }]
+    }
+  ]
+}

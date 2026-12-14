@@ -1,0 +1,22 @@
+# WAYORA monorepo root — lets the wayora-api Vercel project (whose Root
+# Directory is the repo root) find the FastAPI application in backend/.
+# Local/Render runs are unaffected: they use backend/requirements.txt with
+# `uvicorn app.main:app` from inside backend/.
+[project]
+name = "wayora"
+version = "2.0.0"
+description = "WAYORA — Spatial Journey Intelligence & Inclusive Mobility Platform"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "networkx>=3.4.0",
+    "httpx>=0.27.2",
+    "pillow>=11.0.0",
+    "python-multipart>=0.0.17",
+]
+
+[tool.vercel]
+entrypoint = "backend.app.main:app"
