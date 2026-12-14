@@ -121,34 +121,57 @@ Row rules: a published report is readable by everyone, because accessibility evi
 
 ## Deployment
 
-### Backend on Render
+Both parts of WAYORA run on Vercel. The live site is
+<https://wayora-opal.vercel.app> and the API is
+<https://wayora-api.vercel.app/api/health>.
 
-`render.yaml` at the repository root defines the service: Python 3.13, `pip install -r requirements.txt`, `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, region Singapore.
+### Backend on Vercel
 
-1. `render login` (the CLI prints a one-time device code and a link).
-2. Create the service from the blueprint, or deploy the existing one.
-3. Add these environment variables in the dashboard:
-   - `CORS_ORIGINS` — a JSON list with the deployed site, e.g. `["https://wayora.vercel.app"]`
-   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-4. Test `https://<service>.onrender.com/api/health` and `/api/supabase/status`.
+`backend/index.py` re-exports the FastAPI `app`, so Vercel finds it at the
+project root. `backend/vercel.json` sets the function limits, and
+`backend/.vercelignore` keeps the local venv, tests and database out of the
+upload.
 
-Note: the free Render plan has no persistent disk. The SQLite file and uploaded images reset on each deploy, so the cloud copy in Supabase is the durable one.
+1. `cd backend && vercel link --yes --project wayora-api`
+2. Set the environment variables (production):
+   - `DATABASE_URL` — `sqlite:////tmp/wayora.db`
+   - `UPLOAD_DIR` — `/tmp/wayora-uploads`
+   - `WAYORA_SESSION_SECRET` — a long random string
+   - `CORS_ORIGINS` — a JSON list with the site, e.g. `["https://wayora-opal.vercel.app"]`
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (when you use Supabase)
+3. `vercel deploy --prod --yes`
+4. Test `https://<project>.vercel.app/api/health` and `/api/supabase/status`.
+
+Note: Vercel Functions give each instance a temporary `/tmp`. The SQLite file and
+uploaded images are rebuilt from the seed data on a cold start, and a report is
+not kept forever. Run `backend/schema_supabase.sql` and set the Supabase keys to
+keep accounts, reports and photos for good.
+
+A Render blueprint (`render.yaml`) is in the repository as an alternative host
+for the API. It needs a long-running service, because the free plan has no
+persistent disk either. Set `CORS_ORIGINS` and the Supabase keys in its dashboard
+after `render login`.
 
 ### Frontend on Vercel
 
-The site calls the API with relative `/api` paths. In production Vercel must forward those paths to the Render service. Add `frontend/vercel.json`:
+The site calls the API with relative `/api` paths. `frontend/vercel.json`
+forwards them to the API project and serves the single-page app:
 
 ```json
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://<service>.onrender.com/api/$1" },
-    { "source": "/uploads/(.*)", "destination": "https://<service>.onrender.com/uploads/$1" },
+    { "source": "/api/:path*", "destination": "https://wayora-api.vercel.app/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://wayora-api.vercel.app/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
 ```
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project, then build with `npm run build` and output `dist`.
+1. `cd frontend && vercel link --yes --project wayora`
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` when you use Supabase.
+3. `vercel deploy --prod --yes`
+
+To point the site at a different API host, change the two `destination` URLs.
 
 ## Troubleshooting
 

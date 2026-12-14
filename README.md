@@ -258,10 +258,16 @@ reports in the cloud and store evidence photos, create a Supabase project and ru
 `VITE_SUPABASE_ANON_KEY` for the frontend build. The anon key is public; the
 service-role key stays on the server only.
 
+## Live site
+
+- Website: <https://wayora-opal.vercel.app>
+- API health: <https://wayora-api.vercel.app/api/health>
+
 ## Deployment
 
-- Backend: Render blueprint in `render.yaml`, health check `/api/health`.
-- Frontend: Vercel, output `dist`, `/api` forwarded to the Render service.
+- Frontend: Vercel, output `dist`, `/api` forwarded to the API project.
+- API: Vercel Python function in `backend/`, FastAPI app, health check `/api/health`.
+- The Render blueprint in `render.yaml` is an alternative host for the API.
 
 Step-by-step instructions are in [`docs/SETUP.md`](docs/SETUP.md).
 
