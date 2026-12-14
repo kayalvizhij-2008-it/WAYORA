@@ -9,16 +9,22 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  Camera,
   Crosshair,
   Expand,
   Footprints,
+  Image as ImageIcon,
   Layers,
   Loader2,
   LocateFixed,
   MapPin,
   Mic,
   Navigation,
+  Pause,
+  Play,
   Plus,
+  RotateCcw,
+  Train,
   Send,
   ShieldAlert,
   Square,
@@ -42,6 +48,8 @@ import type {
   NavTwinResponse,
   TwinMode,
   BarrierReport,
+  StreetImage,
+  UserLocationState,
 } from "../types";
 
 const RECENTS_KEY = "wayora_nav_recents";
@@ -76,6 +84,7 @@ const MODES: Array<{ id: NavTravelMode; label: string; Icon: typeof Footprints }
   { id: "walking", label: "Walk", Icon: Footprints },
   { id: "cycling", label: "Cycle", Icon: Bike },
   { id: "driving", label: "Drive", Icon: Car },
+  { id: "transit", label: "Transit", Icon: Train },
 ];
 
 const OVERLAYS = [
@@ -127,6 +136,16 @@ function fmtDur(s: number): string {
   if (min < 60) return `${Math.max(1, min)} min`;
   const h = Math.floor(min / 60);
   return `${h} h ${min % 60} min`;
+}
+
+function stripHtml(s: string): string {
+  if (!s) return "";
+  if (typeof document !== "undefined") {
+    const el = document.createElement("div");
+    el.innerHTML = s;
+    return (el.textContent || el.innerText || "").replace(/\s+/g, " ").trim();
+  }
+  return s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function haversineM(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -217,6 +236,7 @@ export function NavigatePage() {
 
   const [origin, setOrigin] = useState<NavPoint | null>(null);
   const [destination, setDestination] = useState<NavPoint | null>(null);
+  const [waypoints, setWaypoints] = useState<NavPoint[]>([]);
   const [originQuery, setOriginQuery] = useState("");
   const [destQuery, setDestQuery] = useState("");
   const [activeField, setActiveField] = useState<"origin" | "destination" | null>(null);
@@ -256,6 +276,20 @@ export function NavigatePage() {
   const [navigating, setNavigating] = useState(false);
   const [followUser, setFollowUser] = useState(true);
   const [speakOn, setSpeakOn] = useState(true);
+  const [voiceRate, setVoiceRate] = useState<number>(() => {
+    const v = Number(localStorage.getItem("wayora_voice_rate"));
+    return Number.isFinite(v) && v > 0 ? v : 0.95;
+  });
+  const [voiceVolume, setVoiceVolume] = useState<number>(() => {
+    const v = Number(localStorage.getItem("wayora_voice_volume"));
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 1;
+  });
+  const [voiceLang, setVoiceLang] = useState<string>(() => localStorage.getItem("wayora_voice_lang") || bcp47);
+  const spokenKeys = useRef<Set<string>>(new Set());
+  const wakeLockRef = useRef<any>(null);
+  const simulateTimer = useRef<number | null>(null);
+  const [simulating, setSimulating] = useState(false);
+  const [simulatedLocation, setSimulatedLocation] = useState<UserLocationState | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [remainingM, setRemainingM] = useState(0);
   const [remainingS, setRemainingS] = useState(0);
@@ -280,8 +314,21 @@ export function NavigatePage() {
   const [reportBusy, setReportBusy] = useState(false);
   const [reportMsg, setReportMsg] = useState<string | null>(null);
 
+  // Pause/resume live guidance, street-level imagery (Mapillary) and an honestly
+  // labelled camera simulation (no CV model is configured, so no detections are claimed).
+  const [navPaused, setNavPaused] = useState(false);
+  const [showImagery, setShowImagery] = useState(false);
+  const [imageryImages, setImageryImages] = useState<StreetImage[]>([]);
+  const [imageryNotice, setImageryNotice] = useState<string | null>(null);
+  const [imageryLoading, setImageryLoading] = useState(false);
+  const [showCameraSim, setShowCameraSim] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+
   const userLocationRef = useRef(userLocation);
   userLocationRef.current = userLocation;
+  const navUserLocation = simulatedLocation ?? userLocation;
   const missCount = useRef(0);
   const lastReroute = useRef(0);
   const lastSpokenStep = useRef(-1);
@@ -301,23 +348,43 @@ export function NavigatePage() {
         ? [origin.lat, origin.lng]
         : DEFAULT_CENTER;
 
+  const speechSupported =
+    typeof window !== "undefined" && typeof window.speechSynthesis !== "undefined";
+
   const speak = useCallback(
-    (text: string, lang = bcp47) => {
-      if (!speakOn || !accessibilityPrefs.tts_enabled || typeof window === "undefined") return;
+    (text: string, lang = voiceLang || bcp47, force = false) => {
+      if (!force && (!speakOn || !accessibilityPrefs.tts_enabled)) return;
+      if (typeof window === "undefined") return;
       const synth = window.speechSynthesis;
       if (!synth) return;
+      const clean = stripHtml(text);
+      if (!clean) return;
       try {
         synth.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = lang;
-        utter.rate = 0.95;
+        utter.rate = voiceRate;
+        utter.volume = voiceVolume;
+        // Pick a matching voice if available.
+        const voices = synth.getVoices();
+        const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0, 2)));
+        if (match) utter.voice = match;
         synth.speak(utter);
       } catch {
         // Browser speech is a best-effort fallback.
       }
     },
-    [speakOn, accessibilityPrefs.tts_enabled, bcp47]
+    [speakOn, accessibilityPrefs.tts_enabled, voiceLang, voiceRate, voiceVolume, bcp47]
   );
+
+  // Keep the speech voice list fresh (voices load async in many browsers).
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    const synth = window.speechSynthesis;
+    const handler = () => synth.getVoices();
+    synth.addEventListener("voiceschanged", handler);
+    return () => synth.removeEventListener("voiceschanged", handler);
+  }, []);
 
   // Load provider configuration once.
   useEffect(() => {
@@ -332,6 +399,16 @@ export function NavigatePage() {
   useEffect(() => {
     setRecents(readRecents());
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("wayora_voice_rate", String(voiceRate));
+      localStorage.setItem("wayora_voice_volume", String(voiceVolume));
+      localStorage.setItem("wayora_voice_lang", voiceLang);
+    } catch {
+      /* ignore */
+    }
+  }, [voiceRate, voiceVolume, voiceLang]);
 
   // Adopt the first GPS fix as the origin when the user has not chosen one.
   useEffect(() => {
@@ -407,6 +484,7 @@ export function NavigatePage() {
         const res = await api.navRoutes({
           origin: o,
           destination: d,
+          waypoints,
           mode: travelMode,
           alternatives: 3,
           profile: navProfile,
@@ -428,7 +506,7 @@ export function NavigatePage() {
         setLoadingRoutes(false);
       }
     },
-    [mode, navProfile, announce, strategy]
+    [mode, navProfile, announce, strategy, waypoints]
   );
 
   // Area-level Digital Twin evidence for the current map centre and mode.
@@ -491,6 +569,39 @@ export function NavigatePage() {
     setOrigin(point);
     setOriginQuery("My location");
     if (destination) void runRoutes(point, destination);
+  };
+
+  const addPickedPinAsStop = async () => {
+    if (!pickedPin || waypoints.length >= 8) return;
+    let label = "Intermediate stop";
+    try {
+      const reverse = await api.navReverse(pickedPin.lat, pickedPin.lng);
+      if (reverse.display_name) label = reverse.display_name;
+    } catch {
+      // Coordinates remain usable even if reverse geocoding is unavailable.
+    }
+    const next = [...waypoints, { lat: pickedPin.lat, lng: pickedPin.lng, label }];
+    setWaypoints(next);
+    setPickedPin(null);
+    if (origin && destination) {
+      setLoadingRoutes(true);
+      try {
+        const res = await api.navRoutes({
+          origin,
+          destination,
+          waypoints: next,
+          mode,
+          alternatives: 3,
+          profile: navProfile,
+          strategy,
+        });
+        setRoutes(res.routes ?? []);
+        setRouteNotice(res.notice ?? null);
+        setSelectedRouteId(res.routes?.[0]?.id ?? null);
+      } finally {
+        setLoadingRoutes(false);
+      }
+    }
   };
 
   const swapEnds = () => {
@@ -574,9 +685,9 @@ export function NavigatePage() {
 
   // Live navigation: progress, next turn and deviation detection.
   useEffect(() => {
-    if (!navigating || !userLocation || !selectedRoute) return;
+    if (!navigating || navPaused || !navUserLocation || !selectedRoute) return;
     const route = selectedRoute;
-    const prog = projectOnPolyline(route.geometry, userLocation.lat, userLocation.lng);
+    const prog = projectOnPolyline(route.geometry, navUserLocation.lat, navUserLocation.lng);
     const remaining = Math.max(0, prog.total - prog.along);
     setRemainingM(remaining);
     setRemainingS(prog.total > 0 ? route.duration_s * (remaining / prog.total) : route.duration_s);
@@ -596,10 +707,33 @@ export function NavigatePage() {
     setStepIndex(nextIdx);
     setDistToTurn(toTurn);
 
-    if (nextIdx !== lastSpokenStep.current) {
-      lastSpokenStep.current = nextIdx;
-      const step = route.steps[nextIdx];
-      if (step) speak(step.instruction);
+    const step = route.steps[nextIdx];
+    if (step) {
+      const cleanInstr = stripHtml(step.instruction);
+      if (nextIdx !== lastSpokenStep.current) {
+        lastSpokenStep.current = nextIdx;
+        spokenKeys.current.clear();
+        if (toTurn > 50) speak(`In ${fmtDist(toTurn)}, ${cleanInstr}`);
+        else speak(cleanInstr);
+        spokenKeys.current.add("initial");
+      } else {
+        if (toTurn <= 100 && toTurn > 25 && !spokenKeys.current.has("approach")) {
+          spokenKeys.current.add("approach");
+          speak(`In 100 metres, ${cleanInstr}`);
+        }
+        if (toTurn <= 25 && !spokenKeys.current.has("now")) {
+          spokenKeys.current.add("now");
+          speak(cleanInstr);
+          if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(200);
+        }
+      }
+    }
+
+    // Arrival detection.
+    if (remaining <= 20 && !spokenKeys.current.has("arrival")) {
+      spokenKeys.current.add("arrival");
+      speak("You have arrived at your destination.");
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([200, 100, 200]);
     }
 
     if (prog.distance > 45) {
@@ -611,18 +745,18 @@ export function NavigatePage() {
         setOffRoute(false);
         announce("You have left the route. Recalculating.", { caption: true });
         void runRoutes(
-          { lat: userLocation.lat, lng: userLocation.lng, label: "Current location" },
+          { lat: navUserLocation.lat, lng: navUserLocation.lng, label: "Current location" },
           destination
         );
       }
     } else {
       missCount.current = 0;
     }
-  }, [navigating, userLocation, selectedRoute, destination, speak, announce, runRoutes]);
+  }, [navigating, navPaused, navUserLocation, selectedRoute, destination, speak, announce, runRoutes]);
 
   const startNavigation = () => {
     if (!selectedRoute) return;
-    if (!userLocation) {
+    if (!navUserLocation) {
       enableLiveLocation();
       announce("Waiting for GPS. Allow location access to start turn-by-turn guidance.", {
         caption: true,
@@ -631,24 +765,151 @@ export function NavigatePage() {
       });
       return;
     }
+    // Unlock speech on the user gesture (required by mobile Safari/Chrome).
+    if (speechSupported) {
+      try {
+        const synth = window.speechSynthesis;
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        synth.speak(u);
+      } catch {
+        /* ignore */
+      }
+    }
+    // Keep the screen awake during navigation where supported.
+    if ("wakeLock" in navigator) {
+      (navigator as any)
+        .wakeLock.request("screen")
+        .then((lock: any) => {
+          wakeLockRef.current = lock;
+        })
+        .catch(() => {
+          wakeLockRef.current = null;
+        });
+    }
+    setNavPaused(false);
     setNavigating(true);
     setFollowUser(true);
     setStepIndex(0);
     lastSpokenStep.current = -1;
     missCount.current = 0;
+    spokenKeys.current.clear();
     const first = selectedRoute.steps[0];
     announce("Navigation started.", { caption: true });
-    if (first) speak(first.instruction);
+    if (first) speak(first.instruction, voiceLang || bcp47, true);
   };
 
+  const togglePauseNavigation = useCallback(() => {
+    setNavPaused((paused) => {
+      const next = !paused;
+      if (next && typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+      announce(next ? "Navigation paused. Guidance is muted until you resume." : "Navigation resumed.", {
+        caption: true,
+        visualTitle: next ? "Paused" : "Resumed",
+        tone: next ? "warn" : "info",
+      });
+      return next;
+    });
+  }, [announce]);
+
   const stopNavigation = useCallback(() => {
+    setNavPaused(false);
     setNavigating(false);
     setOffRoute(false);
     missCount.current = 0;
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+    if (wakeLockRef.current) {
+      try {
+        wakeLockRef.current.release();
+      } catch {
+        /* ignore */
+      }
+      wakeLockRef.current = null;
+    }
+    if (simulateTimer.current) {
+      window.clearInterval(simulateTimer.current);
+      simulateTimer.current = null;
+    }
+    setSimulating(false);
     disableLiveLocation();
     announce("Navigation ended.", { caption: true });
   }, [disableLiveLocation, announce]);
+
+  const startSimulateDrive = () => {
+    if (!selectedRoute || simulating) return;
+    const coords = selectedRoute.geometry;
+    if (!coords || coords.length < 2) return;
+    setSimulatedLocation({ lat: coords[0][1], lng: coords[0][0], accuracyM: 5, updatedAt: new Date().toISOString() });
+    setSimulating(true);
+    let idx = 0;
+    simulateTimer.current = window.setInterval(() => {
+      idx = Math.min(coords.length - 1, idx + 1);
+      const c = coords[idx];
+      setSimulatedLocation({ lat: c[1], lng: c[0], accuracyM: 5, updatedAt: new Date().toISOString() });
+      if (idx >= coords.length - 1) {
+        if (simulateTimer.current) window.clearInterval(simulateTimer.current);
+        simulateTimer.current = null;
+        setSimulating(false);
+      }
+    }, 700);
+  };
+
+  // Street-level imagery (Mapillary) for the destination / dropped pin / origin.
+  const imageryTarget = destination ?? pickedPin ?? origin;
+  useEffect(() => {
+    if (!showImagery || !imageryTarget) {
+      setImageryImages([]);
+      setImageryNotice(imageryTarget ? null : "Set a destination or drop a pin first, then open street imagery.");
+      return;
+    }
+    const ctrl = new AbortController();
+    setImageryLoading(true);
+    api
+      .navImagery(imageryTarget.lat, imageryTarget.lng, 250, ctrl.signal)
+      .then((res) => {
+        setImageryImages(res.images ?? []);
+        setImageryNotice(res.notice ?? null);
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return;
+        setImageryImages([]);
+        setImageryNotice(err instanceof Error ? err.message : "Street imagery unavailable.");
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setImageryLoading(false);
+      });
+    return () => ctrl.abort();
+  }, [showImagery, imageryTarget?.lat, imageryTarget?.lng]);
+
+  const stopCameraSim = useCallback(() => {
+    cameraStreamRef.current?.getTracks().forEach((t) => t.stop());
+    cameraStreamRef.current = null;
+    if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
+    setShowCameraSim(false);
+    setCameraError(null);
+  }, []);
+
+  const startCameraSim = useCallback(async () => {
+    setCameraError(null);
+    setShowCameraSim(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      });
+      cameraStreamRef.current = stream;
+      if (cameraVideoRef.current) {
+        cameraVideoRef.current.srcObject = stream;
+        await cameraVideoRef.current.play().catch(() => undefined);
+      }
+    } catch {
+      setCameraError(
+        "Camera unavailable or permission denied. Obstacle awareness stays in simulation mode — no real detection is claimed."
+      );
+    }
+  }, []);
+
+  useEffect(() => () => stopCameraSim(), [stopCameraSim]);
 
   // Keyboard: Escape exits navigation.
   useEffect(() => {
@@ -782,7 +1043,7 @@ export function NavigatePage() {
           routes={routes}
           selectedRouteId={selectedRoute?.id ?? null}
           onSelectRoute={setSelectedRouteId}
-          userLocation={userLocation}
+          userLocation={navUserLocation}
           followUser={followUser && navigating}
           places={places}
           reports={reports}
@@ -977,6 +1238,51 @@ export function NavigatePage() {
                         {voiceReply.text}
                       </p>
                     )}
+                    <div className="mt-2 border-t border-[#C5A46D]/15 pt-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#A5B0A8]">Voice settings</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px]">
+                        <label className="flex items-center gap-1">
+                          <span>Lang</span>
+                          <select
+                            value={voiceLang}
+                            onChange={(e) => setVoiceLang(e.target.value)}
+                            className="rounded bg-[#173D30] px-1 py-0.5 text-[#E9E5D9]"
+                          >
+                            {Object.entries(BCP47).map(([k, v]) => (
+                              <option key={k} value={v} className="bg-[#101A16]">
+                                {k}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="flex items-center gap-1">
+                          <span>Rate</span>
+                          <input
+                            type="range"
+                            min={0.6}
+                            max={1.4}
+                            step={0.05}
+                            value={voiceRate}
+                            onChange={(e) => setVoiceRate(Number(e.target.value))}
+                            className="w-20"
+                            aria-label="Speech rate"
+                          />
+                        </label>
+                        <label className="flex items-center gap-1">
+                          <span>Vol</span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            value={voiceVolume}
+                            onChange={(e) => setVoiceVolume(Number(e.target.value))}
+                            className="w-20"
+                            aria-label="Speech volume"
+                          />
+                        </label>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1354,6 +1660,19 @@ export function NavigatePage() {
                       <Navigation className="h-3.5 w-3.5" /> Start navigation
                     </button>
                   )}
+                  {import.meta.env.DEV && selectedRoute && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!navigating) startNavigation();
+                        window.setTimeout(startSimulateDrive, 300);
+                      }}
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#C5A46D]/50 bg-[#173D30]/40 px-3 py-2 text-xs font-semibold text-[#E9E5D9] hover:bg-[#28664A]"
+                      aria-label="Simulate a drive along the route for testing"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Simulate drive (dev)
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -1400,7 +1719,7 @@ export function NavigatePage() {
                         {idx + 1}
                       </span>
                       <span className="flex-1">
-                        {step.instruction}
+                        {stripHtml(step.instruction)}
                         <span className="ml-1 text-[#A5B0A8]">({fmtDist(step.distance_m)})</span>
                       </span>
                     </li>
@@ -1429,7 +1748,11 @@ export function NavigatePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">
-                  {currentStep?.instruction ?? "Continue on the route"}
+                  {navPaused
+                    ? "Paused — press play to resume guidance"
+                    : currentStep
+                      ? stripHtml(currentStep.instruction)
+                      : "Continue on the route"}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#A5B0A8]">
                   In {fmtDist(distToTurn)} · {fmtDist(remainingM)} left · {fmtDur(remainingS)} · ETA{" "}
@@ -1437,6 +1760,16 @@ export function NavigatePage() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (currentStep) speak(currentStep.instruction, voiceLang || bcp47, true);
+                  }}
+                  className="rounded-lg bg-[#173D30] p-2 text-[#E9E5D9]"
+                  aria-label="Repeat current instruction"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setSpeakOn((v) => !v)}
@@ -1453,6 +1786,15 @@ export function NavigatePage() {
                   aria-label="Follow my location"
                 >
                   <LocateFixed className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={togglePauseNavigation}
+                  className={`rounded-lg p-2 ${navPaused ? "bg-[#C5A46D] text-[#101A16]" : "bg-[#173D30] text-[#E9E5D9]"}`}
+                  aria-label={navPaused ? "Resume navigation" : "Pause navigation"}
+                  aria-pressed={navPaused}
+                >
+                  {navPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                 </button>
                 <button
                   type="button"
@@ -1522,6 +1864,107 @@ export function NavigatePage() {
           </button>
         </div>
       )}
+
+      {/* Street imagery + camera simulation (bottom-left cluster) */}
+      <div className="absolute bottom-4 left-4 z-20 flex flex-col gap-2">
+        {(showImagery || showCameraSim) && (
+          <div className="w-[300px] max-w-[86vw] rounded-2xl border border-[#C5A46D]/40 bg-[#101A16]/97 p-3 shadow-2xl backdrop-blur-md">
+            {showImagery && (
+              <section aria-label="Street-level imagery">
+                <h3 className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold">
+                  <ImageIcon className="h-3.5 w-3.5 text-[#C5A46D]" /> Street imagery
+                  <span className="text-[9px] font-normal text-[#A5B0A8]">Mapillary community photos</span>
+                </h3>
+                {imageryLoading ? (
+                  <p className="inline-flex items-center gap-2 text-[11px] text-[#A5B0A8]">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Looking for imagery near the selected place…
+                  </p>
+                ) : imageryImages.length > 0 ? (
+                  <>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {imageryImages.slice(0, 6).map((img) =>
+                        img.image_url ? (
+                          <a
+                            key={img.id}
+                            href={img.image_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block overflow-hidden rounded-lg border border-white/10"
+                            aria-label={`Street photo near selected place, captured ${img.captured_at ?? "unknown date"}`}
+                          >
+                            <img src={img.image_url} alt="" className="h-16 w-full object-cover" loading="lazy" />
+                          </a>
+                        ) : null
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-[9px] leading-snug text-[#A5B0A8]">
+                      © Mapillary contributors. Community-captured imagery — conditions may have changed; verify on site.
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[11px] leading-snug text-[#A5B0A8]">
+                    {imageryNotice ?? "No street imagery covers this location yet."}
+                  </p>
+                )}
+              </section>
+            )}
+            {showCameraSim && (
+              <section aria-label="Camera obstacle awareness simulation" className={showImagery ? "mt-3 border-t border-white/10 pt-3" : ""}>
+                <h3 className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold">
+                  <Camera className="h-3.5 w-3.5 text-[#C5A46D]" /> Obstacle awareness
+                  <span className="rounded bg-[#E07A5F]/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#E07A5F]">
+                    Simulation
+                  </span>
+                </h3>
+                <video ref={cameraVideoRef} playsInline muted className="h-36 w-full rounded-lg bg-black object-cover" aria-label="Camera preview (simulation only)" />
+                <p className="mt-1.5 text-[10px] leading-snug text-[#A5B0A8]">
+                  {cameraError ??
+                    "Preview only — no computer-vision model is configured, so WAYORA is NOT detecting obstacles. Report hazards with “Report barrier”."}
+                </p>
+                <button
+                  type="button"
+                  onClick={stopCameraSim}
+                  className="mt-2 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#E9E5D9] hover:bg-[#173D30]"
+                >
+                  Stop camera
+                </button>
+              </section>
+            )}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setShowImagery((v) => !v);
+              if (showCameraSim) stopCameraSim();
+            }}
+            aria-pressed={showImagery}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold shadow-xl backdrop-blur ${
+              showImagery
+                ? "border-[#C5A46D] bg-[#C5A46D] text-[#101A16]"
+                : "border-[#C5A46D]/50 bg-[#101A16]/95 hover:bg-[#173D30]"
+            }`}
+          >
+            <ImageIcon className="h-3.5 w-3.5" /> Street imagery
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (showCameraSim) stopCameraSim();
+              else void startCameraSim();
+            }}
+            aria-pressed={showCameraSim}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold shadow-xl backdrop-blur ${
+              showCameraSim
+                ? "border-[#C5A46D] bg-[#C5A46D] text-[#101A16]"
+                : "border-[#C5A46D]/50 bg-[#101A16]/95 hover:bg-[#173D30]"
+            }`}
+          >
+            <Camera className="h-3.5 w-3.5" /> Camera (simulation)
+          </button>
+        </div>
+      </div>
 
       {/* Community reporting */}
       <button
@@ -1631,6 +2074,9 @@ export function NavigatePage() {
       {/* Live region for navigation announcements */}
       <div className="sr-only" role="status" aria-live="polite">
         {navigating && currentStep ? `${currentStep.instruction}. ${fmtDist(distToTurn)} ahead.` : ""}
+      </div>
+      <div className="sr-only" role="status" aria-live="assertive">
+        {navigating && currentStep ? stripHtml(currentStep.instruction) : ""}
       </div>
 
     </div>

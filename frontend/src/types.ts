@@ -447,7 +447,7 @@ export interface VoiceChatResponse {
 // ---------------------------------------------------------------------------
 
 export type NavStyleId = "standard" | "satellite" | "terrain";
-export type NavTravelMode = "walking" | "cycling" | "driving";
+export type NavTravelMode = "walking" | "cycling" | "driving" | "transit";
 
 export interface NavPoint {
   lat: number;
@@ -511,6 +511,28 @@ export interface NavNearbyResponse {
   attribution?: string;
 }
 
+export interface StreetImage {
+  id: string;
+  image_url: string | null;
+  lat: number;
+  lng: number;
+  captured_at: string | null;
+  is_pano: boolean;
+  source: "mapillary";
+  attribution: string;
+  license_notice: string;
+  analysis_status: "not_performed";
+  detections: Array<{ label: string; confidence: number; verification_status: string }>;
+}
+
+export interface NavImageryResponse {
+  provider: string;
+  images: StreetImage[];
+  external_used: boolean;
+  notice?: string;
+  attribution?: string;
+}
+
 export type NavAccessibilityClass =
   | "verified"
   | "partially_accessible"
@@ -539,6 +561,8 @@ export interface NavAccessibility {
 
 export interface NavRouteStep {
   instruction: string;
+  instruction_tamil?: string;
+  instruction_hindi?: string;
   maneuver: string | null;
   modifier: string | null;
   name: string;

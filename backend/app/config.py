@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # Google Maps Platform (server-side only). Optional: without it, WAYORA
     # uses the documented OpenStreetMap / Nominatim / Overpass / OSRM fallback.
     google_maps_api_key: str = ""
+    mapillary_access_token: str = ""
+    kartaview_api_base_url: str = "https://openstreetcam.org"
 
     # ElevenLabs & Optional LLM Configuration (server-side secrets only)
     elevenlabs_api_key: str = ""

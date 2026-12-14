@@ -394,7 +394,8 @@ class NavAccessibilityProfile(BaseModel):
 class NavRouteRequest(BaseModel):
     origin: NavPoint
     destination: NavPoint
-    mode: Literal["walking", "cycling", "driving"] = "walking"
+    waypoints: list[NavPoint] = Field(default_factory=list, max_length=8)
+    mode: Literal["walking", "cycling", "driving", "transit"] = "walking"
     alternatives: int = Field(default=3, ge=1, le=3)
     profile: NavAccessibilityProfile = Field(default_factory=NavAccessibilityProfile)
     strategy: Literal["balanced", "most_accessible", "safest", "shortest"] = "balanced"
@@ -403,4 +404,3 @@ class NavRouteRequest(BaseModel):
 class NavVoiceRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=600)
     language: str = "auto"
-

@@ -377,17 +377,67 @@ def _osrm_instruction(maneuver: dict[str, Any], name: str) -> str:
     return f"Continue {mod}{road}".strip()
 
 
+def localized_navigation_instruction(
+    instruction: str,
+    maneuver: str | None,
+    modifier: str | None,
+    name: str,
+    language: str,
+    distance_m: float = 0,
+) -> str:
+    """Translate OSRM manoeuvres using a controlled template, never free-form AI."""
+    road = f" {name}" if name else ""
+    modifier = (modifier or "").lower()
+    distance = round(distance_m)
+    if language == "ta":
+        if maneuver == "arrive":
+            return "நீங்கள் உங்கள் சேரிடத்தை அடைந்துவிட்டீர்கள்."
+        if maneuver == "depart":
+            return f"வெளியே தொடங்குங்கள்{road}"
+        if maneuver == "turn" or maneuver == "end of road":
+            return f"{'இடது' if modifier == 'left' else 'வலது' if modifier == 'right' else 'அடுத்து'} திரும்புங்கள்{road}"
+        if maneuver == "roundabout" or maneuver == "rotary":
+            return f"வட்டச்சந்தில் நுழைந்து, அங்கிருந்து தொடருங்கள்{road}"
+        if maneuver == "fork":
+            return f"{'இடது' if modifier == 'left' else 'வலது' if modifier == 'right' else 'நேர்'} பக்கத்தில் தொடருங்கள்{road}"
+        if distance >= 100:
+            return f"{distance} மீட்டருக்கு தொடர்ந்து செல்லுங்கள்{road}"
+        return f"நேராக தொடர்ந்து செல்லுங்கள்{road}"
+    if language == "hi":
+        if maneuver == "arrive":
+            return "आप अपने गंतव्य पर पहुँच गए हैं।"
+        if maneuver == "depart":
+            return f"यात्रा शुरू करें{road}"
+        if maneuver == "turn" or maneuver == "end of road":
+            side = "बाएँ" if modifier == "left" else "दाएँ" if modifier == "right" else "आगे"
+            return f"{side} मुड़ें{road}"
+        if maneuver == "roundabout" or maneuver == "rotary":
+            return f"गोलचक्कर में प्रवेश करें और आगे बढ़ें{road}"
+        if maneuver == "fork":
+            side = "बाएँ" if modifier == "left" else "दाएँ" if modifier == "right" else "सीधे"
+            return f"{side} तरफ जारी रखें{road}"
+        if distance >= 100:
+            return f"{distance} मीटर तक सीधे जाएँ{road}"
+        return f"सीधे जारी रखें{road}"
+    if distance >= 100:
+        return f"In {distance} metres, {instruction}"
+    return instruction
+
+
 async def _request_osrm(
     origin: tuple[float, float],
     destination: tuple[float, float],
     mode: str,
     alternatives: int,
+    waypoints: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
-    profile = {"walking": "foot", "cycling": "bike", "driving": "driving"}.get(mode, "foot")
-    cache_key = (
-        f"nav_route:{profile}:{round(origin[0], 4)},{round(origin[1], 4)}"
-        f"->{round(destination[0], 4)},{round(destination[1], 4)}:{alternatives}"
+    profile = {"walking": "foot", "cycling": "bike", "driving": "driving", "transit": "foot"}.get(mode, "foot")
+    waypoint_pairs = [(float(p["lat"]), float(p["lng"])) for p in (waypoints or [])]
+    route_points = [origin, *waypoint_pairs, destination]
+    route_key = ";".join(
+        f"{round(lat, 4)},{round(lng, 4)}" for lat, lng in route_points
     )
+    cache_key = f"nav_route:{profile}:{route_key}:{alternatives}"
     cached = _cached(cache_key, settings.osrm_cache_ttl_s)
     if isinstance(cached, dict):
         cached = {**cached, "cached": True}
@@ -401,9 +451,9 @@ async def _request_osrm(
             "notice": "External routing is disabled in server settings.",
         }
 
+    osrm_coords = ";".join(f"{lng},{lat}" for lat, lng in route_points)
     url = (
-        f"{settings.osrm_url.rstrip('/')}/route/v1/{profile}/"
-        f"{origin[1]},{origin[0]};{destination[1]},{destination[0]}"
+        f"{settings.osrm_url.rstrip('/')}/route/v1/{profile}/{osrm_coords}"
         f"?overview=full&geometries=geojson&steps=true&alternatives={max(1, min(3, alternatives))}"
     )
     try:
@@ -426,9 +476,17 @@ async def _request_osrm(
                 for step in leg.get("steps", []):
                     maneuver = step.get("maneuver") or {}
                     name = step.get("name") or step.get("ref") or ""
+                    english = _osrm_instruction(maneuver, name)
+                    distance_m = round(float(step.get("distance") or 0), 1)
                     steps.append(
                         {
-                            "instruction": _osrm_instruction(maneuver, name),
+                            "instruction": english,
+                            "instruction_tamil": localized_navigation_instruction(
+                                english, maneuver.get("type"), maneuver.get("modifier"), name, "ta", distance_m
+                            ),
+                            "instruction_hindi": localized_navigation_instruction(
+                                english, maneuver.get("type"), maneuver.get("modifier"), name, "hi", distance_m
+                            ),
                             "maneuver": maneuver.get("type"),
                             "modifier": maneuver.get("modifier"),
                             "name": name,
@@ -693,12 +751,13 @@ async def compute_navigation_routes(
     alternatives: int = 3,
     profile: Optional[dict[str, Any]] = None,
     strategy: str = "balanced",
+    waypoints: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
     profile = profile or {}
     strategy = strategy if strategy in ROUTE_STRATEGIES else "balanced"
     o = (float(origin["lat"]), float(origin["lng"]))
     d = (float(destination["lat"]), float(destination["lng"]))
-    result = await _request_osrm(o, d, mode, alternatives)
+    result = await _request_osrm(o, d, mode, alternatives, waypoints=waypoints)
 
     routes = result.get("routes") or []
     if not routes:
@@ -784,9 +843,16 @@ async def compute_navigation_routes(
         "providers": _provider_status(),
         "evidence_elements_considered": len(evidence),
         "evidence_timed_out": evidence_timed_out,
-        "notice": result.get("notice")
-        if not evidence_timed_out
-        else "Accessibility evidence timed out; the route is shown with incomplete accessibility data.",
+        "notice": (
+            "Accessibility evidence timed out; the route is shown with incomplete accessibility data."
+            if evidence_timed_out
+            else (result.get("notice") or "")
+        )
+        + (
+            " Transit mode on the OSRM fallback uses pedestrian segments only — no timetable, fare, or live departure data is available."
+            if mode == "transit"
+            else ""
+        ),
     }
 
 
@@ -814,6 +880,86 @@ def _provider_status() -> dict[str, Any]:
             else "Development fallback active: OpenStreetMap tiles, Nominatim search, Overpass places and OSRM routes. Google Maps Platform key is not configured."
         ),
     }
+
+
+async def nearby_street_imagery(
+    lat: float,
+    lng: float,
+    radius_m: int = 150,
+) -> dict[str, Any]:
+    """Return licensed community street imagery metadata when a provider is configured."""
+    radius_m = max(20, min(1000, int(radius_m)))
+    if not settings.enable_external_geo:
+        return {
+            "provider": "disabled",
+            "images": [],
+            "external_used": False,
+            "notice": "External street imagery is disabled in server settings.",
+        }
+    token = settings.mapillary_access_token.strip()
+    if not token:
+        return {
+            "provider": "mapillary",
+            "images": [],
+            "external_used": False,
+            "notice": "Street imagery is unavailable. Set MAPILLARY_ACCESS_TOKEN to enable Mapillary coverage.",
+        }
+
+    radius = radius_m / 111_320.0
+    bbox = f"{lng - radius},{lat - radius},{lng + radius},{lat + radius}"
+    params = {
+        "access_token": token,
+        "bbox": bbox,
+        "fields": "id,thumb_1024_url,captured_at,geometry,compass_angle,is_pano",
+        "limit": 12,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=settings.geo_request_timeout_s) as client:
+            response = await client.get("https://graph.mapillary.com/images", params=params)
+            response.raise_for_status()
+            raw = response.json().get("data") or []
+        images = []
+        for item in raw:
+            geometry = item.get("geometry") or {}
+            coordinates = geometry.get("coordinates") or []
+            if len(coordinates) < 2:
+                continue
+            captured = item.get("captured_at")
+            captured_at = None
+            if isinstance(captured, int):
+                try:
+                    captured_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(captured / 1000))
+                except Exception:
+                    captured_at = None
+            images.append(
+                {
+                    "id": str(item.get("id")),
+                    "image_url": item.get("thumb_1024_url"),
+                    "lat": float(coordinates[1]),
+                    "lng": float(coordinates[0]),
+                    "captured_at": captured_at,
+                    "is_pano": bool(item.get("is_pano")),
+                    "source": "mapillary",
+                    "attribution": "© Mapillary contributors",
+                    "license_notice": "Use subject to Mapillary terms and attribution requirements.",
+                    "analysis_status": "not_performed",
+                    "detections": [],
+                }
+            )
+        return {
+            "provider": "mapillary",
+            "images": images,
+            "external_used": True,
+            "attribution": "© Mapillary contributors",
+            "notice": None if images else "No Mapillary street imagery was returned near this location.",
+        }
+    except Exception as exc:
+        return {
+            "provider": "mapillary",
+            "images": [],
+            "external_used": False,
+            "notice": f"Street imagery unavailable ({type(exc).__name__}).",
+        }
 
 
 def nearby_reports(lat: float, lng: float, radius_m: float = 3000) -> dict[str, Any]:

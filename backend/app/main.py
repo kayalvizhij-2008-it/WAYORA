@@ -62,6 +62,7 @@ from .services.image_inspector import InvalidImageError, save_and_inspect_barrie
 from .services.india_geo import get_india_state_detail, list_all_india_states, search_india_locations
 from .services.navigation import (
     compute_navigation_routes,
+    nearby_street_imagery,
     nearby_places,
     nearby_reports,
     parse_navigation_voice,
@@ -911,6 +912,15 @@ def navigate_reports(
     return nearby_reports(lat, lng, radius_m=radius_m)
 
 
+@app.get("/api/navigate/imagery")
+async def navigate_imagery(
+    lat: float = Query(..., ge=-90, le=90),
+    lng: float = Query(..., ge=-180, le=180),
+    radius_m: int = Query(default=150, ge=20, le=1000),
+) -> dict[str, Any]:
+    return await nearby_street_imagery(lat, lng, radius_m=radius_m)
+
+
 @app.get("/api/navigate/digital-twin")
 async def navigate_digital_twin(
     lat: float = Query(..., ge=-90, le=90),
@@ -934,6 +944,7 @@ async def navigate_routes(req: NavRouteRequest) -> dict[str, Any]:
         alternatives=req.alternatives,
         profile=req.profile.model_dump(),
         strategy=req.strategy,
+        waypoints=[point.model_dump() for point in req.waypoints],
     )
 
 

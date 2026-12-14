@@ -12,6 +12,7 @@ import type {
   InfrastructureEdge,
   InfrastructureNode,
   NavConfigResponse,
+  NavImageryResponse,
   NavNearbyResponse,
   NavPoint,
   NavReportsResponse,
@@ -376,9 +377,15 @@ export const api = {
     request<NavReportsResponse>(`/api/navigate/reports?lat=${lat}&lng=${lng}&radius_m=${radiusM}`, {
       signal,
     }),
+  navImagery: (lat: number, lng: number, radiusM = 150, signal?: AbortSignal) =>
+    request<NavImageryResponse>(
+      `/api/navigate/imagery?lat=${lat}&lng=${lng}&radius_m=${radiusM}`,
+      { signal }
+    ),
   navRoutes: (payload: {
     origin: NavPoint;
     destination: NavPoint;
+    waypoints?: NavPoint[];
     mode: NavTravelMode;
     alternatives: number;
     profile: Record<string, unknown>;
